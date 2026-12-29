@@ -4,8 +4,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import reactor.util.retry.Retry;
+import java.time.Duration;
 
 import java.util.Map;
 
@@ -13,6 +18,7 @@ import java.util.Map;
 
 public  class EmailGeneratorService {
 
+    private static final Logger logger = LoggerFactory.getLogger(EmailGeneratorService.class);
     private final WebClient webClient;
 
     @Value("${gemini.api.url}")
@@ -51,15 +57,24 @@ public  class EmailGeneratorService {
                     .bodyValue(requestBody)
                     .retrieve()
                     .bodyToMono(String.class)
+                    .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
+                            .filter(e -> e instanceof WebClientResponseException w
+                                    && (w.getStatusCode().value() == 503 || w.getStatusCode().value() == 429))
+                            .onRetryExhaustedThrow((spec, signal) -> signal.failure()))
                     .block();
+
 
 
             // Extract Response and Return
 
             return extractResponseContent(response);
 
-        }catch (Exception e) {
-            e.printStackTrace(); // Shows the real error in IntelliJ
+        } catch (WebClientResponseException e) {
+            String errorBody = e.getResponseBodyAsString();
+            logger.error("Gemini API returned {}: {}", e.getStatusCode(), errorBody);
+            return "Error calling Gemini API (" + e.getStatusCode() + "): " + errorBody;
+        } catch (Exception e) {
+            logger.error("Error calling Gemini API", e);
             return "Error calling Gemini API: " + e.getMessage();
         }
 
