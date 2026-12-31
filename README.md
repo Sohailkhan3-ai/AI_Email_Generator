@@ -2,7 +2,7 @@
 
 Generate professional email replies in one click, from a Gmail extension or a web app, using Google Gemini.
 
-**Live demo:** https://bejewelled-pastelito-a2b067.netlify.app
+**Live demo:** https://ai-email-reply-sohail.netlify.app
 (Backend runs on a free server, so the first reply can take up to a minute.)
 
 ## Features
