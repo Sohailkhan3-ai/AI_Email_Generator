@@ -92,7 +92,7 @@ function injectButton(){
             button.disabled = true;
 
             const emailContent = getEmailContent();
-            const response = await fetch('http://localhost:8080/api/email/generate' , {
+            const response = await fetch('https://ai-email-generator-oc9h.onrender.com/api/email/generate' , {
 
                 method: 'POST',
                 headers: {

@@ -17,7 +17,7 @@ function App() {
     setError('');
     setGeneratedReply('');
     try{
-      const response = await axios.post("http://localhost:8080/api/email/generate",{
+      const response = await axios.post("https://ai-email-generator-oc9h.onrender.com/api/email/generate",{
         emailContent,
         tone
       });
